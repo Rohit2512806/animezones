@@ -478,6 +478,40 @@ function getTimeAgo(dateString) {
 
 // Anime Detail page: Display anime details
 function displayAnimeDetails(anime) {
+    document.title = `${anime.title} Watch Online HD | AnimeZone`;
+
+document.querySelector('meta[name="description"]')
+?.setAttribute(
+  "content",
+  `Watch ${anime.title} all episodes online in HD quality on AnimeZone.`
+);
+
+const slug = anime.title
+.toLowerCase()
+.replace(/[^a-z0-9]+/g, "-");
+
+const canonical =
+`https://animezone.sbs/animes/${slug}`;
+
+document.getElementById("canonical-url").href = canonical;
+
+document.getElementById("og-title").content =
+anime.title;
+
+document.getElementById("og-description").content =
+anime.description || anime.title;
+
+document.getElementById("og-url").content =
+canonical;
+
+document.getElementById("anime-schema").textContent =
+JSON.stringify({
+ "@context":"https://schema.org",
+ "@type":"TVSeries",
+ "name":anime.title,
+ "description":anime.description,
+ "image":anime.img
+});
     const container = document.getElementById('animeDetailContainer');
     if (!container) return;
 
