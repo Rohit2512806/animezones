@@ -736,6 +736,39 @@ function displayVideoPlayerDetails(anime, episodeNum) {
                         title="Dailymotion Video Player" 
                         allow="web-share"></iframe>`;
     }
+    else if (url.includes("rumble.com/v")) {
+
+    const match = url.match(/rumble\.com\/(v[0-9a-zA-Z]+)/);
+
+    if (match) {
+
+        const videoId = match[1];
+
+        videoWrapper.innerHTML = `
+            <div id="rumblePlayer" style="position:absolute;left:0;top:0;width:100%;height:100%;"></div>
+        `;
+
+        // Remove old script
+        document.querySelectorAll(".rumble-script").forEach(s => s.remove());
+
+        // Load Rumble API
+        const script = document.createElement("script");
+        script.className = "rumble-script";
+        script.src = `https://rumble.com/embedJS/u4.${videoId}`;
+        script.async = true;
+
+        script.onload = () => {
+            Rumble("play", {
+                video: videoId,
+                div: "rumblePlayer"
+            });
+        };
+
+        document.body.appendChild(script);
+
+        return;
+    }
+}
     else if (url.endsWith(".mp4")) {
         embedCode = `<video width="100%" height="100%" style="position:absolute; left:0; top:0;" controls autoplay>
                        <source src="${url}" type="video/mp4">
