@@ -660,7 +660,7 @@ function findMatchingEpisode(episodes, targetEpNum) {
 
     for (const ep of episodes) {
         const raw = ep.episodeNum?.toString().trim();
-        if (!raw) continue;
+        if (!raw) continu
 
         if (raw.includes('-')) {
             const [start, end] = raw.split('-').map(n => parseInt(n.trim()));
@@ -736,35 +736,74 @@ function displayVideoPlayerDetails(anime, episodeNum) {
                         title="Dailymotion Video Player" 
                         allow="web-share"></iframe>`;
     }
-    else if (url.includes("rumble.com/v")) {
+else if (url.includes("rumble.com/v")) {
 
     const match = url.match(/rumble\.com\/(v[0-9a-zA-Z]+)/);
 
-    if (match) {
+    if (!match) {
+        embedCode = `
+            <p style="text-align:center;color:var(--muted-text);">
+                Invalid Rumble URL.
+            </p>`;
+    } else {
 
         const videoId = match[1];
 
+        // Pehle loading message dikhao
         videoWrapper.innerHTML = `
-            <div id="rumblePlayer" style="position:absolute;left:0;top:0;width:100%;height:100%;"></div>
+            <div style="
+                position:absolute;
+                inset:0;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                color:#fff;
+                font-size:18px;
+                background:#000;
+            ">
+                Loading Rumble Player...
+            </div>
         `;
 
-        // Remove old script
-        document.querySelectorAll(".rumble-script").forEach(s => s.remove());
+        // Purana script remove karo
+        document.querySelectorAll(".rumble-script").forEach(script => script.remove());
 
-        // Load Rumble API
-        const script = document.createElement("script");
-        script.className = "rumble-script";
-        script.src = `https://rumble.com/embedJS/u4.${videoId}`;
-        script.async = true;
+        // Browser ko pehle page render karne do
+        requestAnimationFrame(() => {
 
-        script.onload = () => {
-            Rumble("play", {
-                video: videoId,
-                div: "rumblePlayer"
-            });
-        };
+            setTimeout(() => {
 
-        document.body.appendChild(script);
+                videoWrapper.innerHTML = `
+                    <div id="rumblePlayer"
+                         style="
+                            position:absolute;
+                            left:0;
+                            top:0;
+                            width:100%;
+                            height:100%;
+                         ">
+                    </div>
+                `;
+
+                const script = document.createElement("script");
+                script.className = "rumble-script";
+                script.async = true;
+                script.src = `https://rumble.com/embedJS/u4.${videoId}`;
+
+                script.onload = () => {
+                    if (typeof Rumble !== "undefined") {
+                        Rumble("play", {
+                            video: videoId,
+                            div: "rumblePlayer"
+                        });
+                    }
+                };
+
+                document.body.appendChild(script);
+
+            }, 500);   // 500ms baad player load hoga
+
+        });
 
         return;
     }
