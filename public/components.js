@@ -702,6 +702,7 @@ function displayVideoPlayerDetails(anime, episodeNum) {
     currentAnimeTitleElem.textContent = currentEpisode.title || `${anime.title} - Episode ${episodeNum}`;
 
     
+
 const url = currentEpisode.videoUrl.trim();
 let embedCode = '';
 
@@ -722,7 +723,7 @@ try {
         let videoId = '';
 
         if (hostname === 'youtu.be') {
-            videoId = parsedUrl.pathname.split('/')[1];
+            videoId = parsedUrl.pathname.split('/').filter(Boolean)[0];
         } else {
             videoId =
                 parsedUrl.searchParams.get('v') ||
@@ -738,7 +739,7 @@ try {
                 width="100%"
                 height="100%"
                 src="https://www.youtube-nocookie.com/embed/${videoId}"
-                title="YouTube Video Player"
+                title="YouTube Player"
                 frameborder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowfullscreen>
@@ -756,12 +757,16 @@ try {
 
         if (hostname === 'dai.ly') {
             videoId = parsedUrl.pathname.split('/').filter(Boolean)[0];
+        } else if (hostname === 'geo.dailymotion.com') {
+            videoId = parsedUrl.searchParams.get('video') || '';
         } else {
-            const match = parsedUrl.pathname.match(/\/video\/([a-zA-Z0-9]+)/);
+            const match = parsedUrl.pathname.match(
+                /\/video\/([a-zA-Z0-9]+)/
+            );
             videoId = match ? match[1] : '';
         }
 
-        if (!videoId) {
+        if (!/^[a-zA-Z0-9]+$/.test(videoId)) {
             throw new Error('Invalid Dailymotion video ID');
         }
 
@@ -769,7 +774,8 @@ try {
             <iframe
                 width="100%"
                 height="100%"
-                src="https://www.dailymotion.com/embed/video/${videoId}"
+                src="https://geo.dailymotion.com/player.html?video=${encodeURIComponent(videoId)}"
+                title="Dailymotion Player"
                 frameborder="0"
                 allow="autoplay; fullscreen; picture-in-picture"
                 allowfullscreen>
@@ -778,7 +784,9 @@ try {
     }
 
     // MP4
-    else if (parsedUrl.pathname.toLowerCase().endsWith('.mp4')) {
+    else if (
+        parsedUrl.pathname.toLowerCase().endsWith('.mp4')
+    ) {
         embedCode = `
             <video width="100%" height="100%" controls playsinline>
                 <source src="${url}" type="video/mp4">
@@ -802,6 +810,7 @@ try {
 }
 
 videoWrapper.innerHTML = embedCode;
+
 
     // Anime Info Box Update
     document.getElementById('animeInfoImage').src = anime.img || 'default.jpg';
