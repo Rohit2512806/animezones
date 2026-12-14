@@ -754,7 +754,6 @@ else if (
         </iframe>
     `;
 }
-}
     else if (url.endsWith(".mp4")) {
         embedCode = `<video width="100%" height="100%" style="position:absolute; left:0; top:0;" controls autoplay>
                        <source src="${url}" type="video/mp4">
