@@ -752,7 +752,57 @@ else if (
             allowfullscreen
             referrerpolicy="strict-origin-when-cross-origin">
         </iframe>
+    `; }
+    
+else if (url.includes("rumble.com/")) {
+
+    const match = url.match(/rumble\.com\/(v[a-zA-Z0-9]+)/);
+
+    if (!match) {
+        videoWrapper.innerHTML =
+            '<p style="color:white;text-align:center;">Invalid Rumble URL</p>';
+        return;
+    }
+
+    // Video URL से ID निकालें
+    const videoId = match[1];
+
+    // आपके दिए हुए Embed Code का वास्तविक Player ID
+    const playerId = "v7hpk54";
+
+    videoWrapper.innerHTML = `
+        <div id="rumble_${playerId}"
+             style="position:absolute;inset:0;width:100%;height:100%;">
+        </div>
     `;
+
+    // पुरानी Rumble script हटाएँ
+    document.querySelectorAll(".rumble-script")
+        .forEach(s => s.remove());
+
+    // Rumble player script लोड करें
+    const script = document.createElement("script");
+    script.className = "rumble-script";
+
+    script.src = "https://rumble.com/embedJS/u4." +
+        playerId + "/?url=" +
+        encodeURIComponent(location.href);
+
+    script.async = true;
+
+    script.onload = function () {
+        if (typeof Rumble !== "undefined") {
+            Rumble("play", {
+                video: playerId,
+                div: "rumble_" + playerId
+            });
+        }
+    };
+
+    document.body.appendChild(script);
+
+    return;
+
 }
     else if (url.endsWith(".mp4")) {
         embedCode = `<video width="100%" height="100%" style="position:absolute; left:0; top:0;" controls autoplay>
