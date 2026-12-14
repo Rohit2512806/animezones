@@ -805,6 +805,7 @@ else if (url.includes("rumble.com/")) {
     return;
 }
 
+
 }
     else if (url.endsWith(".mp4")) {
         embedCode = `<video width="100%" height="100%" style="position:absolute; left:0; top:0;" controls autoplay>
