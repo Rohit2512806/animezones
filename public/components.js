@@ -703,114 +703,124 @@ function displayVideoPlayerDetails(anime, episodeNum) {
 
     
 
-const url = currentEpisode.videoUrl.trim();
-let embedCode = '';
+const url = currentEpisode.videoUrl;
+    let embedCode = '';
 
-try {
-    const parsedUrl = new URL(
-        url.startsWith('http') ? url : `https://${url}`
-    );
-
-    const hostname = parsedUrl.hostname.replace(/^www\./, '');
-
-    // YOUTUBE
-    if (
-        hostname === 'youtube.com' ||
-        hostname === 'm.youtube.com' ||
-        hostname === 'youtu.be' ||
-        hostname === 'youtube-nocookie.com'
-    ) {
+    if (url.includes("youtube.com") || url.includes("youtu.be") || /^[a-zA-Z0-9_-]{11}$/.test(url)) {
         let videoId = '';
-
-        if (hostname === 'youtu.be') {
-            videoId = parsedUrl.pathname.split('/').filter(Boolean)[0];
+        if (url.includes("youtube.com/watch?v=")) {
+            const urlParams = new URL(url);
+            videoId = urlParams.searchParams.get("v");
+        } else if (url.includes("youtu.be/")) {
+            videoId = url.split("youtu.be/")[1];
         } else {
-            videoId =
-                parsedUrl.searchParams.get('v') ||
-                parsedUrl.pathname.split('/').filter(Boolean).pop();
+            videoId = url;
         }
-
-        if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
-            throw new Error('Invalid YouTube video ID');
-        }
-
-        embedCode = `
-            <iframe
-                width="100%"
-                height="100%"
-                src="https://www.youtube-nocookie.com/embed/${videoId}"
-                title="YouTube Player"
-                frameborder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowfullscreen>
-            </iframe>
-        `;
+        embedCode = `<iframe width="100%" height="100%" style="position:absolute; left:0; top:0; border:none;" 
+                        src="https://www.youtube.com/embed/${videoId}" 
+                        title="YouTube video player" 
+                        frameborder="0" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                        allowfullscreen></iframe>`;
     }
-
-    // DAILYMOTION
-    else if (
-        hostname === 'dailymotion.com' ||
-        hostname === 'geo.dailymotion.com' ||
-        hostname === 'dai.ly'
-    ) {
+    else if (url.includes("dailymotion.com/video/") || url.includes("dai.ly/") || /^[a-zA-Z0-9]+$/.test(url)) {
         let videoId = '';
-
-        if (hostname === 'dai.ly') {
-            videoId = parsedUrl.pathname.split('/').filter(Boolean)[0];
-        } else if (hostname === 'geo.dailymotion.com') {
-            videoId = parsedUrl.searchParams.get('video') || '';
+        if (url.includes("dailymotion.com/video/")) {
+            videoId = url.split("dailymotion.com/video/")[1].split("_")[0];
+        } else if (url.includes("dai.ly/")) {
+            videoId = url.split("dai.ly/")[1];
         } else {
-            const match = parsedUrl.pathname.match(
-                /\/video\/([a-zA-Z0-9]+)/
-            );
-            videoId = match ? match[1] : '';
+            videoId = url;
         }
+        embedCode = `<iframe width="100%" height="100%" style="position:absolute; left:0; top:0; border:none;" 
+                        src="https://geo.dailymotion.com/player.html?video=${videoId}" 
+                        allowfullscreen 
+                        title="Dailymotion Video Player" 
+                        allow="web-share"></iframe>`;
+    }
+else if (url.includes("rumble.com/v")) {
 
-        if (!/^[a-zA-Z0-9]+$/.test(videoId)) {
-            throw new Error('Invalid Dailymotion video ID');
-        }
+    const match = url.match(/rumble\.com\/(v[0-9a-zA-Z]+)/);
 
+    if (!match) {
         embedCode = `
-            <iframe
-                width="100%"
-                height="100%"
-                src="https://geo.dailymotion.com/player.html?video=${encodeURIComponent(videoId)}"
-                title="Dailymotion Player"
-                frameborder="0"
-                allow="autoplay; fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
+            <p style="text-align:center;color:var(--muted-text);">
+                Invalid Rumble URL.
+            </p>`;
+    } else {
+
+        const videoId = match[1];
+
+        // Pehle loading message dikhao
+        videoWrapper.innerHTML = `
+            <div style="
+                position:absolute;
+                inset:0;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                color:#fff;
+                font-size:18px;
+                background:#000;
+            ">
+                Loading Rumble Player...
+            </div>
         `;
+
+        // Purana script remove karo
+        document.querySelectorAll(".rumble-script").forEach(script => script.remove());
+
+        // Browser ko pehle page render karne do
+        requestAnimationFrame(() => {
+
+            setTimeout(() => {
+
+                videoWrapper.innerHTML = `
+                    <div id="rumblePlayer"
+                         style="
+                            position:absolute;
+                            left:0;
+                            top:0;
+                            width:100%;
+                            height:100%;
+                         ">
+                    </div>
+                `;
+
+                const script = document.createElement("script");
+                script.className = "rumble-script";
+                script.async = true;
+                script.src = `https://rumble.com/embedJS/u4.${videoId}`;
+
+                script.onload = () => {
+                    if (typeof Rumble !== "undefined") {
+                        Rumble("play", {
+                            video: videoId,
+                            div: "rumblePlayer"
+                        });
+                    }
+                };
+
+                document.body.appendChild(script);
+
+            }, 500);   // 500ms baad player load hoga
+
+        });
+
+        return;
     }
-
-    // MP4
-    else if (
-        parsedUrl.pathname.toLowerCase().endsWith('.mp4')
-    ) {
-        embedCode = `
-            <video width="100%" height="100%" controls playsinline>
-                <source src="${url}" type="video/mp4">
-                Your browser does not support video playback.
-            </video>
-        `;
-    }
-
-    else {
-        throw new Error('Unsupported video platform');
-    }
-
-} catch (error) {
-    console.error('Video URL Error:', error);
-
-    embedCode = `
-        <p style="color:white;text-align:center;padding:20px;">
-            Video URL invalid or unsupported.
-        </p>
-    `;
 }
+    else if (url.endsWith(".mp4")) {
+        embedCode = `<video width="100%" height="100%" style="position:absolute; left:0; top:0;" controls autoplay>
+                       <source src="${url}" type="video/mp4">
+                       Your browser does not support the video tag.
+                     </video>`;
+    }
+    else {
+        embedCode = `<p style="text-align: center; color: var(--muted-text);">Unsupported video platform or invalid video URL.</p>`;
+    }
 
-videoWrapper.innerHTML = embedCode;
-
+    videoWrapper.innerHTML = embedCode;
 
     // Anime Info Box Update
     document.getElementById('animeInfoImage').src = anime.img || 'default.jpg';
