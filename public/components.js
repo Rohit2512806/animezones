@@ -754,7 +754,7 @@ const url = currentEpisode.videoUrl;
             allowfullscreen>
         </iframe>
     `;
-}    }
+} 
 else if (url.includes("rumble.com/v")) {
 
     const match = url.match(/rumble\.com\/(v[0-9a-zA-Z]+)/);
