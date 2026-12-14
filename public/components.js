@@ -723,38 +723,21 @@ const url = currentEpisode.videoUrl;
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
                         allowfullscreen></iframe>`;
     }
-   else if (
-    hostname === 'dailymotion.com' ||
-    hostname === 'geo.dailymotion.com' ||
-    hostname === 'dai.ly'
-) {
-    let videoId = '';
-
-    const match = parsedUrl.pathname.match(/\/video\/([a-zA-Z0-9]+)/);
-
-    if (hostname === 'dai.ly') {
-        videoId = parsedUrl.pathname.split('/').filter(Boolean)[0];
-    } else if (match) {
-        videoId = match[1];
-    } else {
-        videoId = parsedUrl.searchParams.get('video') || '';
-    }
-
-    if (!/^[a-zA-Z0-9]+$/.test(videoId)) {
-        throw new Error('Invalid Dailymotion video ID');
-    }
-
-    embedCode = `
-        <iframe
-            src="https://www.dailymotion.com/embed/video/${videoId}"
-            width="100%"
-            height="100%"
-            frameborder="0"
-            allow="autoplay; fullscreen; picture-in-picture"
-            allowfullscreen>
-        </iframe>
-    `;
-} 
+  else if (url.includes("dailymotion.com/video/") || url.includes("dai.ly/") || /^[a-zA-Z0-9]+$/.test(url)) {
+        let videoId = '';
+        if (url.includes("dailymotion.com/video/")) {
+            videoId = url.split("dailymotion.com/video/")[1].split("_")[0];
+        } else if (url.includes("dai.ly/")) {
+            videoId = url.split("dai.ly/")[1];
+        } else {
+            videoId = url;
+        }
+        embedCode = `<iframe width="100%" height="100%" style="position:absolute; left:0; top:0; border:none;" 
+                        src="https://geo.dailymotion.com/player.html?video=${videoId}" 
+                        allowfullscreen 
+                        title="Dailymotion Video Player" 
+                        allow="web-share"></iframe>`;
+  } 
 else if (url.includes("rumble.com/v")) {
 
     const match = url.match(/rumble\.com\/(v[0-9a-zA-Z]+)/);
