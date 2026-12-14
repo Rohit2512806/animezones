@@ -732,11 +732,19 @@ const url = currentEpisode.videoUrl;
         } else {
             videoId = url;
         }
-        embedCode = `<iframe width="100%" height="100%" style="position:absolute; left:0; top:0; border:none;" 
-                        src="https://geo.dailymotion.com/player.html?video=${videoId}" 
-                        allowfullscreen 
-                        title="Dailymotion Video Player" 
-                        allow="web-share"></iframe>`;
+        
+embedCode = `
+    <iframe
+        width="100%"
+        height="100%"
+        style="position:absolute;left:0;top:0;border:none;"
+        src="https://www.dailymotion.com/embed/video/${videoId}"
+        title="Dailymotion Video Player"
+        allow="autoplay; fullscreen; picture-in-picture; web-share"
+        allowfullscreen>
+    </iframe>
+`;
+
     }
 else if (url.includes("rumble.com/v")) {
 
