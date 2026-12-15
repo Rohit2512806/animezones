@@ -660,7 +660,7 @@ function findMatchingEpisode(episodes, targetEpNum) {
 
     for (const ep of episodes) {
         const raw = ep.episodeNum?.toString().trim();
-        if (!raw) continu
+        if (!raw) continue;
 
         if (raw.includes('-')) {
             const [start, end] = raw.split('-').map(n => parseInt(n.trim()));
