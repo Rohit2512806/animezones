@@ -296,11 +296,6 @@
   <script src="components.js"></script>
   
    <script>
-   document.addEventListener('DOMContentLoaded', () => {
-    applySavedTheme();
-    loadVideoPlayer(); // Load video player and episode list
-});
-
 function applySavedTheme() {
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'light') {
