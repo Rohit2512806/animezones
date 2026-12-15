@@ -755,23 +755,31 @@ else if (
     `; }
     
 
-else if (
-    url.includes("rumble.com/") ||
-    currentEpisode.embedUrl?.includes("rumble.com/")
-) {
-    const embedUrl = currentEpisode.embedUrl;
 
-    if (!embedUrl) {
-        videoWrapper.innerHTML =
-            '<p style="color:white;text-align:center;">Rumble embed URL missing.</p>';
+else if (url.includes("rumble.com/")) {
+
+    let embedUrl = url;
+
+    // Normal Rumble share URL ko embed URL mein convert
+    const shareMatch = url.match(
+        /rumble\.com\/(v[a-zA-Z0-9]+)(?:-[^/?]*)?/
+    );
+
+    // Agar URL already embed URL hai, use as it is
+    if (url.includes("rumble.com/embed/")) {
+        embedUrl = url;
+    }
+    else if (shareMatch) {
+        videoWrapper.innerHTML = `
+            <p style="color:white;text-align:center;">
+                Rumble URL ka official Embed URL database mein add karein.
+            </p>`;
         return;
     }
 
     const iframe = document.createElement("iframe");
 
     iframe.src = embedUrl;
-    iframe.width = "100%";
-    iframe.height = "100%";
     iframe.style.cssText =
         "position:absolute;inset:0;width:100%;height:100%;border:none;";
 
