@@ -770,12 +770,11 @@ else if (url.includes("rumble.com/")) {
         embedUrl = url;
     }
     else if (shareMatch) {
-        videoWrapper.innerHTML = `
-            <p style="color:white;text-align:center;">
-                Rumble URL ka official Embed URL database mein add karein.
-            </p>`;
-        return;
-    }
+    embedCode = `
+        <p style="color:white;text-align:center;">
+            Rumble embed URL database mein add karein.
+        </p>`;
+}
 
     const iframe = document.createElement("iframe");
 
