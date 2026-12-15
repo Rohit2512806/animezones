@@ -427,66 +427,55 @@
        <div id="genreListPlaceholder"></div>
     <div id="footer-placeholder"></div>
     <script src="components.js"></script>
-   <script>
-document.addEventListener('componentsLoaded', () => {
+  
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
 
-    const params = new URLSearchParams(window.location.search);
-    const animeTitle = decodeURIComponent(params.get('title') || '');
+    const container = document.getElementById('animeDetailContainer');
 
-    if (!animeTitle || typeof allAnimeList === "undefined") {
-        document.getElementById('animeDetailContainer').innerHTML =
-            "<p style='color:red;text-align:center'>Anime not found</p>";
-        return;
-    }
+    try {
+        const response = await fetch(
+            'https://animezones-64tp.onrender.com/anime'
+        );
 
-    const anime = allAnimeList.find(a => a.title === animeTitle);
+        if (!response.ok) {
+            throw new Error('Backend error: ' + response.status);
+        }
 
-    if (!anime) {
-        document.getElementById('animeDetailContainer').innerHTML =
-            "<p style='color:red;text-align:center'>Anime not found</p>";
-        return;
-    }
+        const animeList = await response.json();
 
-    displayAnimeDetails(anime);
-    populateEpisodeList(anime);
-});
+        window.allAnimeList = animeList;
 
-function populateEpisodeList(anime) {
+        const params = new URLSearchParams(window.location.search);
+        const animeTitle = params.get('title');
 
-    const list = document.getElementById('episodeListCards');
-    const videoFrame = document.getElementById('animeVideoFrame');
-    const watchSection = document.getElementById('watchAnimeSection');
-    const episodeText = document.getElementById('currentEpisodeNumber');
+        if (!animeTitle) {
+            throw new Error('Anime title URL mein nahi mila.');
+        }
 
-    list.innerHTML = '';
+        const anime = window.getAnimeByTitle(animeTitle);
 
-    anime.episodes.forEach(ep => {
+        if (!anime) {
+            throw new Error('Anime MongoDB mein nahi mila.');
+        }
 
-        const card = document.createElement('div');
-        card.className = 'episode-list-item-card';
+        // Anime details aur episodes display
+        displayAnimeDetails(anime);
 
-        card.innerHTML = `
-            <div class="episode-item-details">
-                <div class="episode-item-title">${ep.title || 'Episode ' + ep.episodeNumber}</div>
-                <div class="episode-item-number">Episode ${ep.episodeNumber}</div>
-            </div>
+    } catch (error) {
+
+        console.error('Anime Details Error:', error);
+
+        container.innerHTML = `
+            <p style="color:red;text-align:center;padding:20px;">
+                Error: ${error.message}
+            </p>
         `;
+    }
 
-        card.onclick = () => {
-            watchSection.style.display = 'block';
-            episodeText.textContent = `Episode: ${ep.episodeNumber}`;
-            videoFrame.src = ep.embedUrl;
-            window.scrollTo({ top: watchSection.offsetTop - 80, behavior: 'smooth' });
-        };
-
-        list.appendChild(card);
-    });
-
-    document.getElementById('firstEpisodeNum').textContent = anime.episodes[0].episodeNumber;
-    document.getElementById('lastEpisodeNum').textContent =
-        anime.episodes[anime.episodes.length - 1].episodeNumber;
-}
+});
 </script>
+
 <script>(function(s){s.dataset.zone='10698809',s.src='https://nap5k.com/tag.min.js'})
 ([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
     </body>
