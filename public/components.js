@@ -755,31 +755,32 @@ else if (
     `; }
     
 
-else if (url.includes("rumble.com/")) {
+else if (
+    url.includes("rumble.com/") ||
+    currentEpisode.embedUrl?.includes("rumble.com/")
+) {
+    const embedUrl = currentEpisode.embedUrl;
 
-    // Extract video ID from the actual Rumble URL
-    const match = url.match(/rumble\.com\/(v[a-zA-Z0-9]+)/);
-
-    if (!match) {
+    if (!embedUrl) {
         videoWrapper.innerHTML =
-            '<p style="color:white;text-align:center;">Invalid Rumble URL</p>';
+            '<p style="color:white;text-align:center;">Rumble embed URL missing.</p>';
         return;
     }
 
-    const videoId = match[1];
+    const iframe = document.createElement("iframe");
 
-    videoWrapper.innerHTML = `
-        <iframe
-            width="100%"
-            height="100%"
-            style="position:absolute;left:0;top:0;border:none;"
-            src="https://rumble.com/embed/${videoId}/"
-            title="Rumble Video Player"
-            frameborder="0"
-            allow="autoplay; fullscreen"
-            allowfullscreen>
-        </iframe>
-    `;
+    iframe.src = embedUrl;
+    iframe.width = "100%";
+    iframe.height = "100%";
+    iframe.style.cssText =
+        "position:absolute;inset:0;width:100%;height:100%;border:none;";
+
+    iframe.allowFullscreen = true;
+    iframe.allow = "autoplay; fullscreen";
+    iframe.title = "Rumble Video Player";
+
+    videoWrapper.innerHTML = "";
+    videoWrapper.appendChild(iframe);
 
     return;
 }
