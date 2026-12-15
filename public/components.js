@@ -601,9 +601,14 @@ statusElem.classList.add(status === 'Completed' ? 'status-completed' : 'status-o
     const firstEpisodeLink = document.getElementById('firstEpisodeLink');
     const lastEpisodeLink = document.getElementById('lastEpisodeLink');
 
-    if (episodeListCards && anime.episodes && anime.episodes.length > 0) {
-        episodeListCards.innerHTML = '';
-        anime.episodes.forEach(episode => {
+    const episodes = Array.isArray(anime.episodes)
+    ? anime.episodes
+    : [];
+
+if (episodeListCards && episodes.length > 0) {
+    episodeListCards.innerHTML = '';
+
+    episodes.forEach(episode => {
             const episodeCard = document.createElement('div');
             episodeCard.classList.add('episode-list-item-card');
             episodeCard.dataset.episodeNumber = episode.episodeNum;
@@ -770,12 +775,10 @@ else if (url.includes("rumble.com/")) {
         embedUrl = url;
     }
     else if (shareMatch) {
-    embedCode = `
-        <p style="color:white;text-align:center;">
-            Rumble embed URL database mein add karein.
-        </p>`;
-}
+    const videoId = shareMatch[1];
 
+    embedUrl = `https://rumble.com/embed/${videoId}/`;
+}
     const iframe = document.createElement("iframe");
 
     iframe.src = embedUrl;
