@@ -85,7 +85,7 @@
 }
 
 .episode-grid {
-
+    display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 10px; 
 }
@@ -329,7 +329,14 @@ function loadVideoPlayer() {
     }
 }
 window.getAnimeByTitle = function (title) {
-  return window.allAnimeList.find(anime => anime.title.trim().toLowerCase() === title.trim().toLowerCase());
+    if (!Array.isArray(window.allAnimeList)) {
+        console.error("Anime list not loaded!");
+        return null;
+    }
+
+    return window.allAnimeList.find(anime =>
+        anime.title.trim().toLowerCase() === title.trim().toLowerCase()
+    );
 };
 
 </script>
