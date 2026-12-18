@@ -477,7 +477,7 @@ function getTimeAgo(dateString) {
 }
 
 // Anime Detail page: Display anime details
-function displayAnimeDetails(anime)  
+function displayAnimeDetails(anime)  {
 document.title = `${anime.title} Watch Online HD | AnimeZone`;
 
 const head = document.head;
