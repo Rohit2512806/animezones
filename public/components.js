@@ -659,9 +659,17 @@ statusElem.classList.add(status === 'Completed' ? 'status-completed' : 'status-o
     const firstEpisodeLink = document.getElementById('firstEpisodeLink');
     const lastEpisodeLink = document.getElementById('lastEpisodeLink');
 
-    const episodes = Array.isArray(anime.episodes)
-    ? anime.episodes
+  
+const episodes = Array.isArray(anime.episodes)
+    ? [...anime.episodes].sort((a, b) => {
+        const getEpisodeNumber = (ep) => {
+            return parseInt(ep.episodeNum.toString().split('-')[0]) || 0;
+        };
+
+        return getEpisodeNumber(b) - getEpisodeNumber(a);
+    })
     : [];
+
 
 if (episodeListCards && episodes.length > 0) {
     episodeListCards.innerHTML = '';
@@ -702,20 +710,25 @@ if (episodeListCards && episodes.length > 0) {
             });
         });
 
-        if (firstEpisodeLink) {
-            firstEpisodeLink.href = `video-player.html?title=${encodeURIComponent(anime.title)}&ep=${anime.episodes[0].episodeNum}`;
-            firstEpisodeLink.textContent = `First Episode ${anime.episodes[0].episodeNum}`;
-        }
+        
+if (firstEpisodeLink && episodes.length > 0) {
+    const oldestEp = episodes[episodes.length - 1];
 
-        if (lastEpisodeLink) {
-            const lastEp = anime.episodes[anime.episodes.length - 1];
-            lastEpisodeLink.href = `video-player.html?title=${encodeURIComponent(anime.title)}&ep=${lastEp.episodeNum}`;
-            lastEpisodeLink.textContent = `Last Episode ${lastEp.episodeNum}`;
-        }
-    } else if (episodeListCards) {
-        episodeListCards.innerHTML = '<p style="color: var(--muted-text); text-align: center;">No episodes available for this anime.</p>';
-    }
+    firstEpisodeLink.href = `video-player.html?title=${encodeURIComponent(anime.title)}&ep=${oldestEp.episodeNum}`;
+    firstEpisodeLink.textContent = `First Episode ${oldestEp.episodeNum}`;
 }
+
+if (lastEpisodeLink && episodes.length > 0) {
+    const latestEp = episodes[0];
+
+    lastEpisodeLink.href = `video-player.html?title=${encodeURIComponent(anime.title)}&ep=${latestEp.episodeNum}`;
+    lastEpisodeLink.textContent = `Latest Episode ${latestEp.episodeNum}`;
+}
+
+} else if (episodeListCards) {
+    episodeListCards.innerHTML = '<p style="color: var(--muted-text); text-align: center;">No episodes available for this anime.</p>';
+}
+
 
 // Video Player page: Display video player and episode list
 function findMatchingEpisode(episodes, targetEpNum) {
