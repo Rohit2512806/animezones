@@ -477,41 +477,99 @@ function getTimeAgo(dateString) {
 }
 
 // Anime Detail page: Display anime details
-function displayAnimeDetails(anime) {
-    document.title = `${anime.title} Watch Online HD | AnimeZone`;
+function displayAnimeDetails(anime)  
+document.title = `${anime.title} Watch Online HD | AnimeZone`;
 
-document.querySelector('meta[name="description"]')
-?.setAttribute(
-  "content",
-  `Watch ${anime.title} all episodes online in HD quality on AnimeZone.`
-);
+const head = document.head;
 
 const slug = anime.title
-.toLowerCase()
-.replace(/[^a-z0-9]+/g, "-");
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 
-const canonical =
-`https://animezone.sbs/animes/${slug}`;
+const canonical = `https://animezone.sbs/animes/${slug}`;
 
-document.getElementById("canonical-url").href = canonical;
+// Helper: create SEO element if missing
+function getOrCreateSEOElement(id, tag, attributes = {}) {
+    let element = document.getElementById(id);
 
-document.getElementById("og-title").content =
-anime.title;
+    if (!element) {
+        element = document.createElement(tag);
+        element.id = id;
 
-document.getElementById("og-description").content =
-anime.description || anime.title;
+        Object.entries(attributes).forEach(([key, value]) => {
+            element.setAttribute(key, value);
+        });
 
-document.getElementById("og-url").content =
-canonical;
+        head.appendChild(element);
+    }
 
-document.getElementById("anime-schema").textContent =
-JSON.stringify({
- "@context":"https://schema.org",
- "@type":"TVSeries",
- "name":anime.title,
- "description":anime.description,
- "image":anime.img
+    return element;
+}
+
+// Meta description
+let descriptionMeta = document.querySelector(
+    'meta[name="description"]'
+);
+
+if (!descriptionMeta) {
+    descriptionMeta = document.createElement("meta");
+    descriptionMeta.name = "description";
+    head.appendChild(descriptionMeta);
+}
+
+descriptionMeta.content =
+    `Watch ${anime.title} all episodes online in HD quality on AnimeZone.`;
+
+// Canonical URL
+const canonicalElement = getOrCreateSEOElement(
+    "canonical-url",
+    "link",
+    { rel: "canonical" }
+);
+
+canonicalElement.href = canonical;
+
+// Open Graph title
+const ogTitle = getOrCreateSEOElement(
+    "og-title",
+    "meta",
+    { property: "og:title" }
+);
+ogTitle.content = anime.title;
+
+// Open Graph description
+const ogDescription = getOrCreateSEOElement(
+    "og-description",
+    "meta",
+    { property: "og:description" }
+);
+ogDescription.content = anime.description || anime.title;
+
+// Open Graph URL
+const ogUrl = getOrCreateSEOElement(
+    "og-url",
+    "meta",
+    { property: "og:url" }
+);
+ogUrl.content = canonical;
+
+// Anime structured data
+const animeSchema = getOrCreateSEOElement(
+    "anime-schema",
+    "script",
+    { type: "application/ld+json" }
+);
+
+animeSchema.textContent = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "TVSeries",
+    "name": anime.title,
+    "description": anime.description || anime.title,
+    "image": anime.img,
+    "url": canonical
 });
+
     const container = document.getElementById('animeDetailContainer');
     if (!container) return;
 
@@ -952,7 +1010,7 @@ fetch('https://animezones-64tp.onrender.com/anime')
             const urlParams = new URLSearchParams(window.location.search);
             const animeTitle = urlParams.get('title');
             if (animeTitle) {
-                const anime = window.getAnimeByTitle(decodeURIComponent(animeTitle));
+                const anime = window.getAnimeByTitle(animeTitle);
                 if (anime) {
                     displayAnimeDetails(anime);
                 } else {
