@@ -728,7 +728,7 @@ if (lastEpisodeLink && episodes.length > 0) {
 } else if (episodeListCards) {
     episodeListCards.innerHTML = '<p style="color: var(--muted-text); text-align: center;">No episodes available for this anime.</p>';
 }
-
+}
 
 // Video Player page: Display video player and episode list
 function findMatchingEpisode(episodes, targetEpNum) {
