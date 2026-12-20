@@ -92,73 +92,136 @@ app.post("/anime", async (req, res) => {
 /**
  * Add a new episode to a specific anime
  */
+
 app.post("/anime/:id/episodes", async (req, res) => {
-  const animeId = parseInt(req.params.id);
-  const { episodeNum, title, videoUrl, imageUrl, updatedAt } = req.body;
+  try {
+    const animeId = parseInt(req.params.id);
+    const { episodeNum, title, videoUrl, imageUrl } = req.body;
 
-  if (!episodeNum || !title || !videoUrl || !imageUrl || !updatedAt) {
-    return res.status(400).json({ error: "Missing episode fields" });
+    if (!episodeNum || !title || !videoUrl || !imageUrl) {
+      return res.status(400).json({ error: "Missing episode fields" });
+    }
+
+    const anime = await animeCollection.findOne({ id: animeId });
+
+    if (!anime) {
+      return res.status(404).json({ error: "Anime not found" });
+    }
+
+    const exists = (anime.episodes || []).some(
+      ep => String(ep.episodeNum) === String(episodeNum)
+    );
+
+    if (exists) {
+      return res.status(400).json({ error: "Episode number already exists" });
+    }
+
+    // Timestamp is generated ONLY when a new episode is added.
+    const now = new Date().toISOString();
+
+    const newEpisode = {
+      episodeNum,
+      title,
+      videoUrl,
+      imageUrl,
+      createdAt: now,
+      updatedAt: now
+    };
+
+    await animeCollection.updateOne(
+      { id: animeId },
+      { $push: { episodes: newEpisode } }
+    );
+
+    res.json({
+      message: "Episode added successfully",
+      episode: newEpisode
+    });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to add episode" });
   }
-
-  const anime = await animeCollection.findOne({ id: animeId });
-  if (!anime) return res.status(404).json({ error: "Anime not found" });
-
-  if (anime.episodes.find(ep => ep.episodeNum === episodeNum)) {
-    return res.status(400).json({ error: "Episode number already exists" });
-  }
-
-  await animeCollection.updateOne(
-    { id: animeId },
-    { $push: { episodes: { episodeNum, title, videoUrl, imageUrl, updatedAt } } }
-  );
-
-  res.json({ message: "Episode added successfully" });
 });
 
 /**
  * Update an existing anime by ID
  */
+
 app.put("/anime/:id", async (req, res) => {
-  const animeId = parseInt(req.params.id);
-  const updatedData = req.body;
+  try {
+    const animeId = parseInt(req.params.id);
+    const updatedData = req.body;
 
-  if (!updatedData.title || !updatedData.img || !updatedData.description) {
-    return res.status(400).json({ error: "Missing fields" });
-  }
+    const existingAnime = await animeCollection.findOne({ id: animeId });
 
-  const existingAnime = await animeCollection.findOne({ id: animeId });
-  if (!existingAnime) {
-    return res.status(404).json({ error: "Anime not found" });
-  }
-
-  let newEpisodes = updatedData.episodes || existingAnime.episodes || [];
-
-  // Smart merge of episodes: preserve old updatedAt where not modified
-  const mergedEpisodes = newEpisodes.map(newEp => {
-    const oldEp = existingAnime.episodes?.find(e => e.episodeNum === newEp.episodeNum);
-    const isModified = !oldEp || oldEp.videoUrl !== newEp.videoUrl || oldEp.title !== newEp.title || oldEp.imageUrl !== newEp.imageUrl;
-    return {
-      ...newEp,
-      updatedAt: isModified ? newEp.updatedAt || new Date().toISOString() : oldEp.updatedAt
-    };
-  });
-
-  await animeCollection.updateOne(
-    { id: animeId },
-    {
-      $set: {
-        title: updatedData.title,
-        genre: updatedData.genre,
-        img: updatedData.img,
-        description: updatedData.description,
-        releaseDate: updatedData.releaseDate,
-        totalEpisodes: updatedData.totalEpisodes,
-        episodes: mergedEpisodes
-      }
+    if (!existingAnime) {
+      return res.status(404).json({ error: "Anime not found" });
     }
-  );
 
-  res.json({ message: "Anime updated successfully" });
+    const updateFields = {};
+
+    // Update only fields actually provided.
+    const allowedFields = [
+      "title",
+      "genre",
+      "img",
+      "description",
+      "releaseDate",
+      "totalEpisodes"
+    ];
+
+    allowedFields.forEach(field => {
+      if (updatedData[field] !== undefined) {
+        updateFields[field] = updatedData[field];
+      }
+    });
+
+    // Merge episodes only when the request contains episodes.
+    if (Array.isArray(updatedData.episodes)) {
+
+      const oldEpisodes = existingAnime.episodes || [];
+
+      const mergedEpisodes = updatedData.episodes.map(newEp => {
+
+        const oldEp = oldEpisodes.find(
+          ep => String(ep.episodeNum) === String(newEp.episodeNum)
+        );
+
+        if (oldEp) {
+          // Existing episode: preserve original timestamps.
+          return {
+            ...oldEp,
+            ...newEp,
+            createdAt: oldEp.createdAt,
+            updatedAt: oldEp.updatedAt
+          };
+        }
+
+        // New episode: generate timestamp only once.
+        const now = new Date().toISOString();
+
+        return {
+          ...newEp,
+          createdAt: now,
+          updatedAt: now
+        };
+      });
+
+      updateFields.episodes = mergedEpisodes;
+    }
+
+    await animeCollection.updateOne(
+      { id: animeId },
+      { $set: updateFields }
+    );
+
+    res.json({ message: "Anime updated successfully" });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to update anime" });
+  }
 });
 
 
