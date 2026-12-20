@@ -834,46 +834,52 @@ else if (url.includes("rumble.com/")) {
 
     let embedUrl = url;
 
-    // Normal Rumble share URL ko embed URL mein convert
-    const shareMatch = url.match(
-        /rumble\.com\/(v[a-zA-Z0-9]+)(?:-[^/?]*)?/
-    );
+    if (!url.includes("rumble.com/embed/")) {
 
-    // Agar URL already embed URL hai, use as it is
-    if (url.includes("rumble.com/embed/")) {
-        embedUrl = url;
+        const match = url.match(
+            /rumble\.com\/(v[a-zA-Z0-9]+)(?:-[^/?#]*)?/
+        );
+
+        if (match) {
+            embedUrl = `https://rumble.com/embed/${match[1]}/`;
+        }
     }
-    else if (shareMatch) {
-    const videoId = shareMatch[1];
 
-    embedUrl = `https://rumble.com/embed/${videoId}/`;
-}
-    const iframe = document.createElement("iframe");
-
-    iframe.src = embedUrl;
-    iframe.style.cssText =
-        "position:absolute;inset:0;width:100%;height:100%;border:none;";
-
-    iframe.allowFullscreen = true;
-    iframe.allow = "autoplay; fullscreen";
-    iframe.title = "Rumble Video Player";
-
-    videoWrapper.innerHTML = "";
-    videoWrapper.appendChild(iframe);
+    embedCode = `<iframe
+        width="100%"
+        height="100%"
+        style="position:absolute;inset:0;border:none;"
+        src="${embedUrl}"
+        title="Rumble Video Player"
+        allow="autoplay; fullscreen"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin">
+    </iframe>`;
 }
 
-    else if (url.endsWith(".mp4")) {
-        embedCode = `<video width="100%" height="100%" style="position:absolute; left:0; top:0;" controls autoplay>
-                       <source src="${url}" type="video/mp4">
-                       Your browser does not support the video tag.
-                     </video>`;
-    }
-    else {
-        embedCode = `<p style="text-align: center; color: var(--muted-text);">Unsupported video platform or invalid video URL.</p>`;
-    }
+else if (/\.mp4(?:[?#].*)?$/i.test(url)) {
 
-    videoWrapper.innerHTML = embedCode;
+    embedCode = `<video
+        width="100%"
+        height="100%"
+        style="position:absolute;inset:0;"
+        controls
+        playsinline>
+        <source src="${url}" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>`;
 
+}
+
+else {
+    embedCode = `<p style="text-align:center;color:var(--muted-text);">
+        Unsupported video platform or invalid video URL.
+    </p>`;
+}
+
+// IMPORTANT: Only update the player once.
+videoWrapper.innerHTML = embedCode;
+    
     // Anime Info Box Update
     document.getElementById('animeInfoImage').src = anime.img || 'default.jpg';
     document.getElementById('animeInfoTitle').textContent = anime.title || 'Untitled';
