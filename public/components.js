@@ -899,10 +899,11 @@ videoWrapper.innerHTML = embedCode;
     // Episode Navigation Setup
     function setupEpisodeNavigation(anime, currentEpNum) {
         const episodes = [...anime.episodes].sort((a, b) => {
-            const aStart = parseInt(a.episodeNum?.toString().split('-')[0]);
-            const bStart = parseInt(b.episodeNum?.toString().split('-')[0]);
-            return aStart - bStart;
-        });
+    const aStart = parseInt(a.episodeNum?.toString().split('-')[0]) || 0;
+    const bStart = parseInt(b.episodeNum?.toString().split('-')[0]) || 0;
+
+    return aStart - bStart;
+});
 
         const currentIndex = episodes.findIndex(ep => findMatchingEpisode([ep], currentEpNum));
 
@@ -936,11 +937,13 @@ videoWrapper.innerHTML = embedCode;
     episodeListGrid.innerHTML = '';
     episodeListGrid.classList.add('episode-list-cards');
 
-    const sortedEpisodes = [...anime.episodes].sort((a, b) => {
-        const aStart = parseInt(a.episodeNum?.toString().split('-')[0]);
-        const bStart = parseInt(b.episodeNum?.toString().split('-')[0]);
-        return aStart - bStart;
-    });
+  // Latest episode first, previous episodes below
+const sortedEpisodes = [...anime.episodes].sort((a, b) => {
+    const aStart = parseInt(a.episodeNum?.toString().split('-')[0]) || 0;
+    const bStart = parseInt(b.episodeNum?.toString().split('-')[0]) || 0;
+
+    return bStart - aStart;
+});
 
     sortedEpisodes.forEach(episode => {
         const episodeCard = document.createElement('div');
