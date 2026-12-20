@@ -831,25 +831,24 @@ else if (
     `; }
     
 
+  // Normal Rumble share URL ko embed URL mein convert
 
 else if (url.includes("rumble.com/")) {
 
     let embedUrl = url;
 
-    // Normal Rumble share URL ko embed URL mein convert
     const shareMatch = url.match(
         /rumble\.com\/(v[a-zA-Z0-9]+)(?:-[^/?]*)?/
     );
 
-    // Agar URL already embed URL hai, use as it is
     if (url.includes("rumble.com/embed/")) {
         embedUrl = url;
     }
     else if (shareMatch) {
-    const videoId = shareMatch[1];
+        const videoId = shareMatch[1];
+        embedUrl = `https://rumble.com/embed/${videoId}/`;
+    }
 
-    embedUrl = `https://rumble.com/embed/${videoId}/`;
-}
     const iframe = document.createElement("iframe");
 
     iframe.src = embedUrl;
@@ -863,8 +862,11 @@ else if (url.includes("rumble.com/")) {
     videoWrapper.innerHTML = "";
     videoWrapper.appendChild(iframe);
 
-    return;
+    // IMPORTANT:
+    // Do not use return here.
+    // Continue loading anime information and episode list.
 }
+
 
     else if (url.endsWith(".mp4")) {
         embedCode = `<video width="100%" height="100%" style="position:absolute; left:0; top:0;" controls autoplay>
