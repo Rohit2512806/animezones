@@ -314,7 +314,7 @@ function loadVideoPlayer() {
 
     if (anime) {
         displayVideoPlayerDetails(anime, episodeNum); // ✅ Use existing logic
-        setupEpisodeNavigation(anime, episodeNum);    // ✅ Keep navigation logic
+       
     } else {
         const currentAnimeTitleElem = document.getElementById('currentAnimeTitle');
         const videoWrapper = document.querySelector('.video-wrapper');
@@ -323,11 +323,6 @@ function loadVideoPlayer() {
         if (videoWrapper) videoWrapper.innerHTML = '<p style="color: var(--muted-text); text-align: center;">Anime not found.</p>';
     }
 }
-window.getAnimeByTitle = function (title) {
-    if (!Array.isArray(window.allAnimeList)) {
-        console.error("Anime list not loaded!");
-        return null;
-    }
 
     return window.allAnimeList.find(anime =>
         anime.title.trim().toLowerCase() === title.trim().toLowerCase()
