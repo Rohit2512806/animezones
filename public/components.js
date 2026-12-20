@@ -137,21 +137,21 @@ function renderLatestAnime(animeList) {
     animeList.forEach(anime => {
         if (anime.episodes && anime.episodes.length > 0) {
             anime.episodes.forEach(ep => {
-               episodeCards.push({
-                        animeTitle: anime.title,
-                        animeImg: anime.img,
-                        episodeNum: ep.episodeNum,
-                        createdAt: ep.createdAt,
-                        anime,
-                        episode: ep
+                episodeCards.push({
+                    animeTitle: anime.title,
+                    animeImg: anime.img,
+                    episodeNum: ep.episodeNum,
+                    updatedAt: ep.updatedAt,
+                    anime,
+                    episode: ep
                 });
             });
         }
     });
 
-   const sortedEpisodes = episodeCards.sort((a, b) => {
-    return new Date(b.createdAt) - new Date(a.createdAt);
-});
+    const sortedEpisodes = episodeCards.sort((a, b) => {
+        return new Date(b.updatedAt) - new Date(a.updatedAt);
+    });
 
     const latestToShow = sortedEpisodes.slice(0, 27);
 
