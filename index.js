@@ -16,7 +16,8 @@ app.use(cors({
     "http://localhost:3000", 
     "https://animezone.sbs",  
     "https://animezones.vercel.app",
-    "https://animezones-mongouri.up.railway.app/",       // Frontend
+    "https://animezones-mongouri.up.railway.app/",
+    "https://animezones-64tp.onrender.com",// Frontend
     "https://api.animezone.sbs"      // Backend custom domain (Render)
   ]
 }));
