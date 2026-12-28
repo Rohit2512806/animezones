@@ -52,6 +52,34 @@
   font-size: 16px;
   box-sizing: border-box;
 }
+    /* Episode list scrollbar */
+#episodesContainer,
+#u_episodesContainer {
+  max-height: 400px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+/* Episode scrollbar design */
+#episodesContainer::-webkit-scrollbar,
+#u_episodesContainer::-webkit-scrollbar {
+  width: 8px;
+}
+
+#episodesContainer::-webkit-scrollbar-thumb,
+#u_episodesContainer::-webkit-scrollbar-thumb {
+  background: crimson;
+  border-radius: 10px;
+}
+
+#episodesContainer::-webkit-scrollbar-track,
+#u_episodesContainer::-webkit-scrollbar-track {
+  background: #eee;
+}
   </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5542133206438856"
      crossorigin="anonymous"></script>
