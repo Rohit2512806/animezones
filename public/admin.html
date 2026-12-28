@@ -39,6 +39,19 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+    .anime-select-box {
+  width: 100%;
+  margin: 15px 0;
+}
+
+#animeSearch {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
   </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5542133206438856"
      crossorigin="anonymous"></script>
@@ -68,9 +81,19 @@
 <hr>
 
 <h2>Update Existing Anime</h2>
-<select id="animeSelector">
-  <option value="">-- Select Anime to Update --</option>
-</select>
+<div class="anime-select-box">
+  <input
+    type="text"
+    id="animeSearch"
+    list="animeOptions"
+    placeholder="🔍 Select or Search Anime..."
+    autocomplete="off"
+  >
+
+  <datalist id="animeOptions"></datalist>
+
+  <input type="hidden" id="animeSelector">
+</div>
 <button type="button" id="deleteAnimeBtn" style="background-color: darkred;">🗑️ Delete Anime</button>
 <span id="deleteLoader" style="display: none;"><i class="fas fa-spinner fa-spin"></i> Deleting...</span>
 
@@ -363,23 +386,60 @@ document.getElementById("deleteAnimeBtn").addEventListener("click", async () => 
 });
 
 // Load anime list into dropdown
+let allAnime = [];
+
 async function loadAnimeList() {
   try {
-    const res = await fetch('https://animezones-64tp.onrender.com/anime');
-    const animeList = await res.json();
+    const res = await fetch(
+      'https://animezones-64tp.onrender.com/anime'
+    );
 
-    const selector = document.getElementById("animeSelector");
-    selector.innerHTML = '<option value="">-- Select Anime to Update --</option>';
-    animeList.forEach(anime => {
-      const opt = document.createElement("option");
-      opt.value = anime.id;
-      opt.textContent = anime.title;
-      selector.appendChild(opt);
+    if (!res.ok) throw new Error("Failed to load anime");
+
+    allAnime = await res.json();
+
+    const datalist = document.getElementById("animeOptions");
+
+    datalist.innerHTML = "";
+
+    allAnime.forEach(anime => {
+      const option = document.createElement("option");
+      option.value = anime.title;
+      datalist.appendChild(option);
     });
+
   } catch (err) {
     console.error("Error loading anime list:", err);
   }
 }
+  const searchInput = document.getElementById("animeSearch");
+const hiddenSelector = document.getElementById("animeSelector");
+
+searchInput.addEventListener("input", function () {
+
+  const query = this.value.trim().toLowerCase();
+
+  const matchedAnime = allAnime.find(
+    anime => anime.title.toLowerCase() === query
+  );
+
+  if (matchedAnime) {
+
+    hiddenSelector.value = matchedAnime.id;
+
+    hiddenSelector.dispatchEvent(
+      new Event("change")
+    );
+
+  } else {
+
+    hiddenSelector.value = "";
+
+    document.getElementById("updateForm").style.display = "none";
+
+  }
+
+});
 
 function attachNumberListeners(container) {
   container.querySelectorAll(".epNum").forEach((input, index) => {
