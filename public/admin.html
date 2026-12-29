@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Admin Panel - AnimeZone</title>
-<meta name="description" content="AnimeZone admin panel for content management and updates." />
+  <title>Admin Panel - animesub</title>
+<meta name="description" content="animesub admin panel for content management and updates." />
 <meta name="robots" content="noindex, nofollow" />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
@@ -39,50 +39,7 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
-    .anime-select-box {
-  width: 100%;
-  margin: 15px 0;
-}
-
-#animeSearch {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 16px;
-  box-sizing: border-box;
-}
-   /* Episode list scrollbar
-#episodesContainer,
-#u_episodesContainer {
-  max-height: 400px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: #fafafa;
-}
-
- Episode scrollbar design 
-#episodesContainer::-webkit-scrollbar,
-#u_episodesContainer::-webkit-scrollbar {
-  width: 8px;
-}
-
-#episodesContainer::-webkit-scrollbar-thumb,
-#u_episodesContainer::-webkit-scrollbar-thumb {
-  background: crimson;
-  border-radius: 10px;
-}
-
-#episodesContainer::-webkit-scrollbar-track,
-#u_episodesContainer::-webkit-scrollbar-track {
-  background: #eee;
-}*/
   </style>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5542133206438856"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -109,19 +66,9 @@
 <hr>
 
 <h2>Update Existing Anime</h2>
-<div class="anime-select-box">
-  <input
-    type="text"
-    id="animeSearch"
-    list="animeOptions"
-    placeholder="🔍 Select or Search Anime..."
-    autocomplete="off"
-  >
-
-  <datalist id="animeOptions"></datalist>
-
-  <input type="hidden" id="animeSelector">
-</div>
+<select id="animeSelector">
+  <option value="">-- Select Anime to Update --</option>
+</select>
 <button type="button" id="deleteAnimeBtn" style="background-color: darkred;">🗑️ Delete Anime</button>
 <span id="deleteLoader" style="display: none;"><i class="fas fa-spinner fa-spin"></i> Deleting...</span>
 
@@ -263,7 +210,7 @@ document.getElementById("animeForm").addEventListener("submit", async function (
   };
 
   try {
-    const res = await fetch('https://animezones-64tp.onrender.com/anime', {
+    const res = await fetch('https://animesubs-64tp.onrender.com/anime', {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(newAnime)
@@ -285,7 +232,7 @@ document.getElementById("animeSelector").addEventListener("change", async functi
   const id = this.value;
   if (!id) return;
   try {
-    const res = await fetch(`https://animezones-64tp.onrender.com/anime/${id}`);
+    const res = await fetch(`https://animesubs-64tp.onrender.com/anime/${id}`);
     const anime = await res.json();
 
     document.getElementById("updateForm").style.display = "block";
@@ -327,7 +274,7 @@ document.getElementById("updateForm").addEventListener("submit", async function 
   // 🔁 Fetch existing anime data
   let originalEpisodes = [];
   try {
-    const res = await fetch(`https://animezones-64tp.onrender.com/anime/${id}`);
+    const res = await fetch(`https://animesubs-64tp.onrender.com/anime/${id}`);
     const anime = await res.json();
     originalEpisodes = anime.episodes || [];
   } catch (err) {
@@ -376,7 +323,7 @@ document.getElementById("updateForm").addEventListener("submit", async function 
   };
 
   try {
-    const res = await fetch(`https://animezones-64tp.onrender.com/anime/${id}`, {
+    const res = await fetch(`https://animesubs-64tp.onrender.com/anime/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(updatedAnime)
@@ -399,7 +346,7 @@ document.getElementById("deleteAnimeBtn").addEventListener("click", async () => 
   const btn = document.getElementById("deleteAnimeBtn");
   setLoading(btn, true);
   try {
-    const res = await fetch(`https://animezones-64tp.onrender.com/anime/${id}`, {
+    const res = await fetch(`https://animesubs-64tp.onrender.com/anime/${id}`, {
       method: "DELETE"
     });
     const result = await res.json();
@@ -414,60 +361,23 @@ document.getElementById("deleteAnimeBtn").addEventListener("click", async () => 
 });
 
 // Load anime list into dropdown
-let allAnime = [];
-
 async function loadAnimeList() {
   try {
-    const res = await fetch(
-      'https://animezones-64tp.onrender.com/anime'
-    );
+    const res = await fetch('https://animesubs-64tp.onrender.com/anime');
+    const animeList = await res.json();
 
-    if (!res.ok) throw new Error("Failed to load anime");
-
-    allAnime = await res.json();
-
-    const datalist = document.getElementById("animeOptions");
-
-    datalist.innerHTML = "";
-
-    allAnime.forEach(anime => {
-      const option = document.createElement("option");
-      option.value = anime.title;
-      datalist.appendChild(option);
+    const selector = document.getElementById("animeSelector");
+    selector.innerHTML = '<option value="">-- Select Anime to Update --</option>';
+    animeList.forEach(anime => {
+      const opt = document.createElement("option");
+      opt.value = anime.id;
+      opt.textContent = anime.title;
+      selector.appendChild(opt);
     });
-
   } catch (err) {
     console.error("Error loading anime list:", err);
   }
 }
-  const searchInput = document.getElementById("animeSearch");
-const hiddenSelector = document.getElementById("animeSelector");
-
-searchInput.addEventListener("input", function () {
-
-  const query = this.value.trim().toLowerCase();
-
-  const matchedAnime = allAnime.find(
-    anime => anime.title.toLowerCase() === query
-  );
-
-  if (matchedAnime) {
-
-    hiddenSelector.value = matchedAnime.id;
-
-    hiddenSelector.dispatchEvent(
-      new Event("change")
-    );
-
-  } else {
-
-    hiddenSelector.value = "";
-
-    document.getElementById("updateForm").style.display = "none";
-
-  }
-
-});
 
 function attachNumberListeners(container) {
   container.querySelectorAll(".epNum").forEach((input, index) => {
